@@ -3,6 +3,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { UsersModule } from './users/users.module.js';
 
 @Module({
   imports: [
@@ -22,11 +23,14 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
           entities: [],
           synchronize: false,
           autoLoadEntities: true,
+          migrations: ['src/migrations/**/*{.js,.ts}'],
+          migrationsRun: true,
           extra: {
             statement_timeout: 5000
           }
         }),
-      })
+      }),
+    UsersModule
   ],
   controllers: [AppController],
   providers: [AppService],
