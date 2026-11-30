@@ -26,7 +26,8 @@ import { UsersModule } from './users/users.module.js';
           migrations: ['src/migrations/**/*{.js,.ts}'],
           migrationsRun: true,
           extra: {
-            statement_timeout: 5000
+            statement_timeout: 5000,
+            idle_in_transaction_session_timeout: 10000
           }
         }),
       }),
