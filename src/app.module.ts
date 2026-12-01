@@ -4,6 +4,7 @@ import { AppService } from './app.service.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { UsersModule } from './users/users.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -26,11 +27,13 @@ import { UsersModule } from './users/users.module.js';
           migrations: ['src/migrations/**/*{.js,.ts}'],
           migrationsRun: true,
           extra: {
-            statement_timeout: 5000
+            statement_timeout: 5000,
+            idle_in_transaction_session_timeout: 10000
           }
         }),
       }),
-    UsersModule
+    UsersModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
