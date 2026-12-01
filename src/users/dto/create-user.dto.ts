@@ -1,30 +1,30 @@
 import { IsEmail, IsInt, IsNotEmpty, IsOptional, IsPositive, IsString, Max, MaxLength, Min, MinLength } from "class-validator"
 
 export class CreateUserDto {
-    @IsString()
     @IsNotEmpty({message: `Login cant be empty`})
-    @MinLength(3)
-    @MaxLength(30)
+    @IsString()
+    @MinLength(3, {message: `Login must be at least 3 characters long`})
+    @MaxLength(30, {message: `Login must be less than 30 symbols`})
     login: string
 
-    @IsEmail()
     @IsNotEmpty({message: `Email cant be empty`})
+    @IsEmail({}, {message: `Email has incorrect format`})
     email: string
 
-    @IsString()
     @IsNotEmpty({ message: 'Password cannot be empty' })
-    @MinLength(8)
-    @MaxLength(72)
+    @IsString({ message: 'Password must be string' })
+    @MinLength(8, {message: `Password must be at least 8 characters long`})
+    @MaxLength(72, {message: `Password must be less than 72 symbols`})
     password: string
 
+    @IsNotEmpty({message: `Age cant be empty`})
     @IsInt({ message: 'Age must be an integer' })
     @Min(14)
     @Max(120)
-    @IsNotEmpty({message: `Age cant be empty`})
     age: number
 
-    @IsString()
     @IsOptional()
+    @IsString({ message: 'About must be string' })
     about?: string
 
 }

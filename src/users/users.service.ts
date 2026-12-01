@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { User } from './entities/users.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -38,10 +38,15 @@ export class UsersService {
                 password: passwordHash
             }
         );
-
         const savedUser = await this.userRepository.save(user)
         const {password, ...result} = savedUser
         return result
+    }
+
+    async findUserByLogin(login: string) {
+        return this.userRepository.findOne({
+            where: { login },
+        });
     }
 
     findAll() {

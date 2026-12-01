@@ -10,10 +10,4 @@ export class UsersController {
     findAll(){
         return this.usersService.findAll()
     }
-
-    @Post('sign-up')
-    create(@Body() dto: CreateUserDto){
-        console.log(dto);
-        return this.usersService.create(dto)
-    }
 }
