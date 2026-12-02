@@ -3,11 +3,15 @@ import { UsersService } from '../users/users.service.js';
 import { CreateUserDto } from '../users/dto/create-user.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import * as bcrypt from 'bcrypt';
+import { JwtService } from '@nestjs/jwt';
 
 
 @Injectable()
 export class AuthService {
-    constructor(private readonly usersService: UsersService){}
+    constructor(
+        private readonly usersService: UsersService,
+        private readonly jwtService: JwtService
+    ){}
     
     register(dto: CreateUserDto) {
         return this.usersService.create(dto)
@@ -20,17 +24,17 @@ export class AuthService {
             throw new UnauthorizedException('Incorrect login or password')
         }
 
-        else {
-            const isMatch = await bcrypt.compare(dto.password, user.password)
+        const isMatch = await bcrypt.compare(dto.password, user.password)
+        if (!isMatch) throw new UnauthorizedException('Incorrect login or password')
 
-            if (isMatch) {
-                const {password, ...result} = user
-                return result
-            }
+        const payload = {
+            sub: user.id,
+        };
+        const accessToken = await this.jwtService.signAsync(payload);
 
-            else {
-                throw new UnauthorizedException('Incorrect login or password')
-            }
+        return {
+            access_token: accessToken
         }
+
     }
 }
