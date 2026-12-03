@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { DataSource } from "typeorm"
 import { User } from "../users/entities/users.entity.js"
+import { RefreshToken } from '../auth/entities/refresh-token.entity.js';
 
 
 export const dataSource = new DataSource({
@@ -10,7 +11,7 @@ export const dataSource = new DataSource({
     username: process.env.DB_USERNAME,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_DATABASE,
-    entities: [User],
+    entities: [User, RefreshToken],
 
     synchronize: false,
     migrations: ['src/migrations/**/*{.js,.ts}'],

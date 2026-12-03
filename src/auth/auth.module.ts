@@ -6,6 +6,8 @@ import { JwtModule } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { JwtStrategy } from './jwt.strategy.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { RefreshToken } from './entities/refresh-token.entity.js';
 
 @Module({
     imports: [
@@ -17,7 +19,8 @@ import { JwtStrategy } from './jwt.strategy.js';
                 secret: configService.getOrThrow('JWT_SECRET'),
                 signOptions: { expiresIn: configService.get('JWT_EXPIRES_IN') }
             })
-        })
+        }),
+        TypeOrmModule.forFeature([RefreshToken])
     ],
     controllers: [AuthController],
 
