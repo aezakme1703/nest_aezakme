@@ -25,6 +25,7 @@ export class CreateUserDto {
 
     @IsOptional()
     @IsString({ message: 'About must be string' })
+    @MaxLength(1000, {message: `About must be less than 72 symbols`})
     about?: string
 
 }

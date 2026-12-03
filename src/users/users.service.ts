@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { User } from './entities/users.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -49,15 +49,16 @@ export class UsersService {
         });
     }
 
-    findAll() {
-        return this.userRepository.find({
-            select: {
-                id: true,
-                login: true,
-                email: true,
-                age: true,
-                about: true,
-            }
-        })
+    async findById(id: number) {
+        const user = await this.userRepository.findOne({where: { id }, select: {
+            id: true,
+            login: true,
+            email: true,
+            age: true,
+            about: true,
+        }})
+        if (!user) throw new NotFoundException(`User with ID ${id} not found`);
+
+        return user
     }
 }
