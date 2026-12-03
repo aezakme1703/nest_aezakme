@@ -27,14 +27,15 @@ export class AuthService {
         const isMatch = await bcrypt.compare(dto.password, user.password)
         if (!isMatch) throw new UnauthorizedException('Incorrect login or password')
 
-        const payload = {
-            sub: user.id,
-        };
-        const accessToken = await this.jwtService.signAsync(payload);
+        const payload = { sub: user.id, login: user.login};
 
         return {
-            access_token: accessToken
+            access_token: this.jwtService.sign(payload)
         }
 
+    }
+
+    getProfile(id: number) {
+        return this.usersService.findById(id)
     }
 }

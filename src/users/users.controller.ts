@@ -6,8 +6,4 @@ import { CreateUserDto } from './dto/create-user.dto.js';
 export class UsersController {
     constructor(private readonly usersService: UsersService){}
 
-    @Get('all')
-    findAll(){
-        return this.usersService.findAll()
-    }
 }
