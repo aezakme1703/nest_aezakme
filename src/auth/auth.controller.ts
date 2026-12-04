@@ -24,4 +24,9 @@ export class AuthController {
         const id = req.user.id
         return this.authService.getProfile(id)
     }
+
+    @Post('refresh')
+    refreshToken() {
+            
+    }
 }
