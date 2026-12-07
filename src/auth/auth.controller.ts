@@ -3,6 +3,7 @@ import { CreateUserDto } from '../users/dto/create-user.dto.js';
 import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
+import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 
 @Controller('auth')
 export class AuthController {
@@ -17,6 +18,10 @@ export class AuthController {
     login(@Body() dto: LoginDto) {
         return this.authService.login(dto)
     }
+    @Post('logout')
+    logout(@Body() dto: RefreshTokenDto) {
+        return this.authService.logout(dto)
+    }
 
     @UseGuards(JwtAuthGuard)
     @Get('profile')
@@ -26,7 +31,7 @@ export class AuthController {
     }
 
     @Post('refresh')
-    refreshToken() {
-            
+    refreshToken(@Body() dto: RefreshTokenDto) {
+        return this.authService.refresh(dto)
     }
 }
