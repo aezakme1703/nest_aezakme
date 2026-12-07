@@ -16,8 +16,8 @@ import { RefreshToken } from './entities/refresh-token.entity.js';
             inject: [ConfigService],
 
             useFactory:(configService: ConfigService) => ({
-                secret: configService.getOrThrow('JWT_SECRET'),
-                signOptions: { expiresIn: configService.get('JWT_EXPIRES_IN') }
+                secret: configService.getOrThrow('jwt.secret'),
+                signOptions: { expiresIn: configService.getOrThrow('jwt.accessExpiresIn') }
             })
         }),
         TypeOrmModule.forFeature([RefreshToken])

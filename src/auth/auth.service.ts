@@ -5,10 +5,12 @@ import { CreateUserDto } from '../users/dto/create-user.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { JwtService } from '@nestjs/jwt';
 import { RefreshToken } from './entities/refresh-token.entity.js';
-import { EntityManager } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import crypto from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
+import { ConfigService } from '@nestjs/config';
+import { InjectRepository } from '@nestjs/typeorm';
 
 
 @Injectable()
@@ -17,6 +19,11 @@ export class AuthService {
         private readonly usersService: UsersService,
         private readonly jwtService: JwtService,
         private readonly dataSource: DataSource,
+        private readonly configService: ConfigService,
+
+        @InjectRepository(RefreshToken)
+        private readonly refreshTokenRepository: Repository<RefreshToken>
+
     ){}
     
     async register(dto: CreateUserDto) {
@@ -39,6 +46,12 @@ export class AuthService {
 
     }
 
+    async logout(dto: RefreshTokenDto) {
+        const tokenHash = crypto.createHash('sha256').update(dto.refresh_token).digest('hex');
+        await this.refreshTokenRepository.delete({ tokenHash })
+        return 'You are logged out successfully!'
+    }
+
     getProfile(id: number) {
         return this.usersService.findById(id)
     }
@@ -47,23 +60,24 @@ export class AuthService {
     async refresh(dto: RefreshTokenDto) {
         const tokenHash = crypto.createHash('sha256').update(dto.refresh_token).digest('hex');
 
-        return await this.dataSource.transaction(async (entityManager) => {
-            const foundHash = await entityManager
-                .createQueryBuilder(RefreshToken, 'refreshToken')
+        return this.dataSource.transaction(async (entityManager) => {
+            const refreshTokenRepository = entityManager.getRepository(RefreshToken);
+
+            const foundToken = await refreshTokenRepository
+                .createQueryBuilder('refreshToken')
                 .innerJoinAndSelect('refreshToken.user', 'user')
                 .setLock('pessimistic_write')
                 .where('refreshToken.tokenHash = :tokenHash', { tokenHash })
                 .getOne();
 
-            if (!foundHash || foundHash.expiresAt < new Date()) {
+            if (!foundToken || foundToken.expiresAt < new Date()) {
                 throw new UnauthorizedException('Token is invalid or expired');
             }
 
-            await entityManager.delete(RefreshToken, { id: foundHash.id })
-            return this.generateTokens(foundHash.user.id, foundHash.user.login, entityManager)
+            await refreshTokenRepository.delete({ id: foundToken.id });
+            return this.generateTokens(foundToken.user.id, foundToken.user.login, entityManager)
         })
     }
-
 
 
     private async saveRefreshToken(userId: number, entityManager: EntityManager) {
@@ -71,10 +85,12 @@ export class AuthService {
         const hash = crypto.createHash('sha256').update(token).digest('hex');
         const repository = entityManager.getRepository(RefreshToken);
 
+        const refreshExpiresIn = this.configService.getOrThrow<number>('jwt.refreshExpiresInMs');
+
         const refreshToken = repository.create({
             user: { id: userId },
             tokenHash: hash,
-            expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) 
+            expiresAt: new Date(Date.now() + refreshExpiresIn)
         })
         await entityManager.save(RefreshToken, refreshToken);
         return token;
