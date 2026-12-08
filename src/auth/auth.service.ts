@@ -55,6 +55,12 @@ export class AuthService {
     getProfile(id: number) {
         return this.usersService.findById(id)
     }
+    
+    async testStatementTimeout() {
+    return this.dataSource.transaction(async (manager) => {
+        await manager.query('SELECT pg_sleep(6)');
+    });
+}
 
 
     async refresh(dto: RefreshTokenDto) {

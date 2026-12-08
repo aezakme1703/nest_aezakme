@@ -9,6 +9,12 @@ import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 export class AuthController {
     constructor(private readonly authService: AuthService){}
 
+    @Get('test')
+    test() {
+        return this.authService.testStatementTimeout()
+    }
+    
+
     @Post('register')
     register(@Body() dto: CreateUserDto) {
         return this.authService.register(dto)
