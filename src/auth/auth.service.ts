@@ -11,6 +11,7 @@ import { DataSource } from 'typeorm';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
+import { User } from '../users/entities/users.entity.js';
 
 
 @Injectable()
@@ -27,9 +28,10 @@ export class AuthService {
     ){}
     
     async register(dto: CreateUserDto) {
-        const user = await this.usersService.create(dto)
-
-        return this.generateTokens(user.id, user.login, this.dataSource.manager)
+        return this.dataSource.transaction(async (entityManager) => {
+            const user = await this.usersService.create(dto, entityManager)
+            return this.generateTokens(user.id, user.login, entityManager)
+        })
     }
 
     async login(dto: LoginDto) {
@@ -56,13 +58,6 @@ export class AuthService {
         return this.usersService.findById(id)
     }
     
-    async testStatementTimeout() {
-    return this.dataSource.transaction(async (manager) => {
-        await manager.query('SELECT pg_sleep(6)');
-    });
-}
-
-
     async refresh(dto: RefreshTokenDto) {
         const tokenHash = crypto.createHash('sha256').update(dto.refresh_token).digest('hex');
 

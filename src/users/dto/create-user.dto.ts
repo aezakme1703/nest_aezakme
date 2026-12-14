@@ -1,3 +1,4 @@
+import { Transform } from "class-transformer"
 import { IsEmail, IsInt, IsNotEmpty, IsOptional, IsPositive, IsString, Max, MaxLength, Min, MinLength } from "class-validator"
 
 export class CreateUserDto {
@@ -9,6 +10,7 @@ export class CreateUserDto {
 
     @IsNotEmpty({message: `Email cant be empty`})
     @IsEmail({}, {message: `Email has incorrect format`})
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
     email: string
 
     @IsNotEmpty({ message: 'Password cannot be empty' })

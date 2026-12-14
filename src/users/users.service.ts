@@ -1,5 +1,5 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { User } from './entities/users.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create-user.dto.js';
@@ -12,8 +12,10 @@ export class UsersService {
         private readonly userRepository: Repository<User>
     ){}
 
-    async create(dto: CreateUserDto) {
-        const existingUser = await this.userRepository.findOne({
+    async create(dto: CreateUserDto, manager?: EntityManager) {
+        const repo = manager ? manager.getRepository(User) : this.userRepository;
+
+        const existingUser = await repo.findOne({
             where: [
                 {login: dto.login},
                 {email: dto.email},
@@ -32,13 +34,13 @@ export class UsersService {
 
 
         const passwordHash = await bcrypt.hash(dto.password, 12);
-        const user = this.userRepository.create(
+        const user = repo.create(
             {
                 ...dto,
                 password: passwordHash
             }
         );
-        const savedUser = await this.userRepository.save(user)
+        const savedUser = await repo.save(user)
         const {password, ...result} = savedUser
         return result
     }
