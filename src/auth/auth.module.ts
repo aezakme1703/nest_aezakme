@@ -29,5 +29,6 @@ import { RefreshToken } from './entities/refresh-token.entity.js';
         JwtStrategy,
         JwtAuthGuard,
     ],
+    exports: [AuthService]
 })
 export class AuthModule {}
