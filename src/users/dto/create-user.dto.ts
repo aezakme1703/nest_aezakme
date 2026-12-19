@@ -1,4 +1,4 @@
-import { Transform } from "class-transformer"
+import { Transform, Type } from "class-transformer"
 import { IsEmail, IsInt, IsNotEmpty, IsOptional, IsPositive, IsString, Max, MaxLength, Min, MinLength } from "class-validator"
 
 export class CreateUserDto {
@@ -23,11 +23,12 @@ export class CreateUserDto {
     @IsInt({ message: 'Age must be an integer' })
     @Min(14)
     @Max(120)
+    @Type(() => Number)
     age: number
 
     @IsOptional()
     @IsString({ message: 'About must be string' })
-    @MaxLength(1000, {message: `About must be less than 72 symbols`})
+    @MaxLength(1000, {message: `About must be less than 1000 symbols`})
     about?: string
 
 }

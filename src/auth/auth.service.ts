@@ -67,11 +67,12 @@ export class AuthService {
             const foundToken = await refreshTokenRepository
                 .createQueryBuilder('refreshToken')
                 .innerJoinAndSelect('refreshToken.user', 'user')
+                .withDeleted()
                 .setLock('pessimistic_write')
                 .where('refreshToken.tokenHash = :tokenHash', { tokenHash })
                 .getOne();
 
-            if (!foundToken || foundToken.expiresAt < new Date()) {
+            if (!foundToken || foundToken.expiresAt < new Date() || foundToken.user.deletedAt !== null) {
                 throw new UnauthorizedException('Token is invalid or expired');
             }
 

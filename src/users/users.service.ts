@@ -5,6 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import * as bcrypt from 'bcrypt';
 import { UsersQueryDto } from './dto/users-query.dto.js';
+import { UpdateUserDto } from './dto/update-user.dto.js';
 
 @Injectable()
 export class UsersService {
@@ -86,4 +87,43 @@ export class UsersService {
 
         return {users, total_users: count}
     }
+
+
+    async updateUser(id: number, dto: UpdateUserDto) {
+        const user = await this.userRepository.findOneBy({id})
+        if (!user) {
+            throw new NotFoundException(`User with ID ${id} not found`)
+        }
+
+        if (dto.password) {
+            user.password = await bcrypt.hash(dto.password, 12);
+        }
+        if (dto.email !== undefined) {
+            user.email = dto.email
+        }
+        if (dto.age !== undefined) {
+            user.age = dto.age
+        }
+        if (dto.about !== undefined) {
+            user.about = dto.about
+        }
+
+        const updatedUser = await this.userRepository.save(user)
+        const {password, deletedAt, ...result} = updatedUser
+        return result
+    }
+
+
+    async deleteUser(id: number) {
+        const user = await this.userRepository.findOneBy({id})
+        if (!user) {
+            throw new NotFoundException(`User with ID ${id} not found`)
+        }
+
+        await this.userRepository.softDelete({id: id})
+
+        return 'User was deleted successfully'
+    }
+
+
 }
