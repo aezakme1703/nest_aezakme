@@ -1,9 +1,10 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { EntityManager, Repository } from 'typeorm';
+import { EntityManager, ILike, Repository } from 'typeorm';
 import { User } from './entities/users.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import * as bcrypt from 'bcrypt';
+import { UsersQueryDto } from './dto/users-query.dto.js';
 
 @Injectable()
 export class UsersService {
@@ -62,5 +63,27 @@ export class UsersService {
         if (!user) throw new NotFoundException(`User with ID ${id} not found`);
 
         return user
+    }
+
+
+    async findUser(dto: UsersQueryDto) {
+        const [users, count] =  await this.userRepository.findAndCount({
+            select: {
+                id: true,
+                login: true,
+                email: true,
+                age: true,
+                about: true
+            },
+            where: dto.search ? { login: ILike(`%${dto.search}%`) }: {},
+
+            order: {
+                login: "ASC",
+            },
+            skip: (dto.page - 1) * dto.limit,
+            take: dto.limit
+        })
+
+        return {users, total_users: count}
     }
 }
