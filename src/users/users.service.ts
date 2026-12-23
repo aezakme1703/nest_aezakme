@@ -85,7 +85,7 @@ export class UsersService {
             take: dto.limit
         })
 
-        return {users, total_users: count}
+        return {items: users, total_users: count}
     }
 
 
