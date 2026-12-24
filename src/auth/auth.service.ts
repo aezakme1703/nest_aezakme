@@ -11,7 +11,6 @@ import { DataSource } from 'typeorm';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { User } from '../users/entities/users.entity.js';
 
 
 @Injectable()
