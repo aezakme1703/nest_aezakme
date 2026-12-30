@@ -27,19 +27,6 @@ export class UpdateUserDto {
     email?: string;
 
     @ApiPropertyOptional({
-        description: 'User password (minimum 8, maximum 72 characters)',
-        example: 'StrongPassword123',
-        minLength: 8,
-        maxLength: 72
-    })
-    @IsOptional()
-    @IsNotEmpty({ message: 'Password cannot be empty' })
-    @IsString({ message: 'Password must be string' })
-    @MinLength(8, { message: 'Password must be at least 8 characters long' })
-    @MaxLength(72, { message: 'Password must be less than 72 symbols' })
-    password?: string;
-
-    @ApiPropertyOptional({
         description: 'User age (14-120)',
         example: 25,
         minimum: 14,

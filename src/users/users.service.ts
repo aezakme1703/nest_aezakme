@@ -1,17 +1,19 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { PasswordService } from '../common/services/password.service.js';
 import { EntityManager, ILike, Repository } from 'typeorm';
 import { User } from './entities/users.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create-user.dto.js';
-import * as bcrypt from 'bcrypt';
 import { UsersQueryDto } from './dto/users-query.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
 
 @Injectable()
 export class UsersService {
     constructor(
         @InjectRepository(User)
-        private readonly userRepository: Repository<User>
+        private readonly userRepository: Repository<User>,
+        private readonly passwordService: PasswordService
     ){}
 
     async create(dto: CreateUserDto, manager?: EntityManager) {
@@ -35,11 +37,14 @@ export class UsersService {
         }
 
 
-        const passwordHash = await bcrypt.hash(dto.password, 12);
+        const passwordHash = await this.passwordService.hash(dto.password)
         const user = repo.create(
             {
-                ...dto,
-                password: passwordHash
+                login: dto.login,
+                email: dto.email,
+                age: dto.age,
+                about: dto.about,
+                password: passwordHash,
             }
         );
         const savedUser = await repo.save(user)
@@ -94,10 +99,7 @@ export class UsersService {
         if (!user) {
             throw new NotFoundException(`User with ID ${id} not found`)
         }
-
-        if (dto.password) {
-            user.password = await bcrypt.hash(dto.password, 12);
-        }
+        
         if (dto.email !== undefined) {
             user.email = dto.email
         }
@@ -123,6 +125,23 @@ export class UsersService {
         await this.userRepository.softDelete({id: id})
 
         return 'User was deleted successfully'
+    }
+
+
+    async changePassword(id: number, dto: ChangePasswordDto) {
+        const user = await this.userRepository.findOneBy({id})
+        if (!user) {
+            throw new NotFoundException(`User not found`)
+        }
+
+        const isMatch = await this.passwordService.compare(dto.oldPassword, user.password)
+        if (!isMatch) {
+            throw new UnauthorizedException('Current password is incorrect');
+        }
+
+        user.password = await this.passwordService.hash(dto.newPassword)
+        await this.userRepository.save(user);
+        return 'Password changed successfully';
     }
 
 
