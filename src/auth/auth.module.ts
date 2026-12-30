@@ -8,6 +8,9 @@ import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { JwtStrategy } from './jwt.strategy.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { RefreshToken } from './entities/refresh-token.entity.js';
+import { RefreshTokenRepository } from './refresh-token.repository.js';
+import { TokenService } from './token.service.js';
+import { PasswordService } from '../common/services/password.service.js';
 
 @Module({
     imports: [
@@ -28,6 +31,9 @@ import { RefreshToken } from './entities/refresh-token.entity.js';
         AuthService,
         JwtStrategy,
         JwtAuthGuard,
+        TokenService,
+        RefreshTokenRepository,
+        PasswordService
     ],
     exports: [AuthService]
 })

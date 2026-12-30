@@ -7,6 +7,7 @@ import { UpdateUserDto } from './dto/update-user.dto.js';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { UserResponseDto } from './dto/user-response.dto.js';
 import { UsersListResponseDto } from './dto/users-list-response.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
 
 @ApiTags('users')
 @ApiBearerAuth()
@@ -57,6 +58,22 @@ export class UsersController {
     }
 
     @UseGuards(JwtAuthGuard)
+    @Patch('profile/change-password')
+    @ApiOperation({ summary: 'Change current user password' })
+    @ApiResponse({ status: 200, description: 'User password changed successfully.', type: 'string', example: 'Password changed successfully' })
+    @ApiResponse({ status: 400, description: 'Bad Request. Validation failed.' })
+    @ApiResponse({ status: 401, description: 'Unauthorized. Invalid or missing access token.' })
+    @ApiResponse({ status: 404, description: 'User not found.' })
+    @ApiResponse({ status: 409, description: 'Login or email is already in use' })
+    changePassword(
+        @Request() req: AuthenticatedRequest,
+        @Body() dto: ChangePasswordDto
+    ) {
+        const id = req.user.id;
+        return this.usersService.changePassword(id, dto);
+    }
+
+    @UseGuards(JwtAuthGuard)
     @Get('users')
     @ApiOperation({ summary: 'Search or retrieve a list of users' })
     @ApiResponse({ status: 200, description: 'List of users retrieved successfully.', type: UsersListResponseDto })
@@ -65,4 +82,7 @@ export class UsersController {
     getUsers(@Query() dto: UsersQueryDto) {
         return this.usersService.findUser(dto);
     }
+
+
+
 }
