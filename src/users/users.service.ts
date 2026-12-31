@@ -95,6 +95,16 @@ export class UsersService {
 
 
     async updateUser(id: number, dto: UpdateUserDto) {
+        if (
+            dto.email === undefined &&
+            dto.age === undefined &&
+            dto.about === undefined
+        ) {
+            throw new BadRequestException(
+                'At least one field must be provided'
+            )
+        }
+        
         const user = await this.userRepository.findOneBy({id})
         if (!user) {
             throw new NotFoundException(`User with ID ${id} not found`)
