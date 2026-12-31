@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import type { MigrationInterface, QueryRunner } from "typeorm";
 
 export class UpdateUserUniqueIndexes1798705081988 implements MigrationInterface {
     name = 'UpdateUserUniqueIndexes1798705081988'
